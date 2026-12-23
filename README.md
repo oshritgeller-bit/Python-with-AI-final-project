@@ -1,56 +1,98 @@
-# Python-with-AI-final-project
-Oshrit final project proposal. a project to program with AI a usefull system for my research in the Dar lab. Inspired by the work of Wurtzel et al.2012 in PLOS pathogens 
+# PA14 Transcriptome Browser
 
-link : https://oshritgeller-bit.github.io/Python-with-AI-final-project/browser/#gene=PA14_00560
+Oshrit's final project for *Python with AI*: a useful tool, programmed with AI, for my research in the Dar lab.
+Inspired by the work of [Wurtzel *et al.* 2012, *PLoS Pathogens*](https://doi.org/10.1371/journal.ppat.1002945).
 
-## Proposals
+## 🔗 Open the browser
 
-- [P. aeruginosa Transcriptome Browser project notes](pa-browser-project-notes.md)
+### **[▶ Open the PA14 Transcriptome Browser](https://oshritgeller-bit.github.io/Python-with-AI-final-project/browser/#gene=PA14_00560)**
 
-## PA14 Transcriptome Browser (prototype)
+`https://oshritgeller-bit.github.io/Python-with-AI-final-project/browser/`
 
-A dark-mode web browser for the PA14 transcriptome at 28 °C vs 37 °C, built from the
-Wurtzel et al. 2012 supplementary tables S2–S6. Open it: [browser/](browser/)
+No installation needed. It opens in any web browser.
+
+---
+
+## What it is
+
+An interactive dark-mode genome browser for the *Pseudomonas aeruginosa* **PA14** transcriptome, comparing
+growth at **28 °C** and **37 °C** (LB, OD<sub>600</sub> 1.8, 2 biological replicates). All data come from the
+supplementary tables of Wurtzel *et al.* 2012. Gene coordinates and short gene names come from the
+PA14 GenBank annotation (CP000438.1).
+
+### What you can do
+
+- **Search** by PA14 locus tag, short gene name, PAO1 locus tag, sRNA name or product
+  (try `exoT`, `lasR`, `PA0044`, `RsmY`, `phenazine`).
+- **Browse the genome**: zoom with the buttons or mouse wheel, drag to scroll, or type a position.
+- **Compare temperatures**: expression bars for 28 °C (lilac) and 37 °C (purple) on a shared log scale.
+- **Click any feature** to see its product, PAO1 homolog, values for each replicate, fold change,
+  transcription unit, TSS and 5′ UTR.
+- **Browse the tables** of temperature-regulated genes, sRNAs and LasR sites. Click a column to sort it,
+  or a row to jump to that gene.
+- **Share a view**: the address bar keeps the gene or position, e.g. `…/browser/#gene=PA14_45960`.
+
+### Tracks
+
+| Track | Source |
+|---|---|
+| Expression at 28 °C and 37 °C (mean RPKM) | Table S2 (378 temperature-regulated genes), Table S6 (sRNAs) |
+| Transcripts: TSS and transcription units | Table S3 (3,794 transcription units) |
+| Genes, colored by the temperature they are higher at | NCBI annotation CP000438.1 + Table S5 (novel ORFs) |
+| sRNAs | Table S6 (200 sRNAs) |
+| LasR binding sites | Table S4 (63 sites) |
+
+Gene labels always show the locus tag, plus the short name when there is one, e.g. `PA14_00560 (exoT)`.
+
+> **Note:** this is a prototype. The supplementary tables give expression values only for the 378
+> temperature-regulated genes and the sRNAs, not the full read coverage of the original browser.
+
+---
+
+## Project plan
+
+- [P. aeruginosa Transcriptome Browser project notes](pa-browser-project-notes.md): goals, data sources,
+  architecture and next steps.
+
+## Repository contents
 
 | Path | What it is |
 |---|---|
-| `scripts/build_browser_data.py` | Python: reads Tables S2–S6 + the PA14 annotation, writes the data file |
-| `data/annotation/CP000438.1.ft` | PA14 GenBank annotation (gene coordinates, short names), downloaded from NCBI |
-| `browser/` | The static website (HTML, CSS, JS, `data/browser_data.json`) |
+| [`browser/`](browser/) | The website: HTML, CSS, JavaScript and `data/browser_data.json` |
+| [`scripts/build_browser_data.py`](scripts/build_browser_data.py) | Python: reads Tables S2–S6 + the annotation, writes the data file |
+| [`data/annotation/CP000438.1.ft`](data/annotation/CP000438.1.ft) | PA14 GenBank annotation from NCBI |
+| [`.github/workflows/jekyll-gh-pages.yml`](.github/workflows/jekyll-gh-pages.yml) | Publishes the site to GitHub Pages on every push to `main` |
 
-### 1. Rebuild the data (only when the tables change)
+---
+
+## For developers
+
+### Rebuild the data (only when the tables change)
 
 ```bash
 pip install pandas openpyxl
 python3 scripts/build_browser_data.py
 ```
 
-### 2. Run it on your computer
+### Run it on your own computer
 
 ```bash
 cd browser
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Opening `index.html` directly (double-click) does not work, because
-browsers block loading the data file from `file://`.
+Then open http://localhost:8000. Double-clicking `index.html` does not work, because browsers block it
+from loading the data file.
 
-To let lab colleagues on the same network open it, bind to all interfaces and share your IP:
+To share it with lab colleagues on the same network:
 
 ```bash
 python3 -m http.server 8000 --bind 0.0.0.0
-ipconfig getifaddr en0        # your IP on macOS -> colleagues open http://<IP>:8000
+ipconfig getifaddr en0        # your IP on macOS; colleagues open http://<your-IP>:8000
 ```
 
-### 3. Publish with GitHub Pages (Jekyll workflow)
+### Publishing
 
-The repo already has `.github/workflows/jekyll-gh-pages.yml`, which builds the whole repo with Jekyll and
-deploys it on every push to `main`. Jekyll copies `browser/` unchanged (no front matter), so no extra setup.
-
-1. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Commit `browser/` (including `browser/data/browser_data.json`) and push to `main`.
-3. Watch the run under the **Actions** tab. When it is green the browser is at
-   `https://oshritgeller-bit.github.io/Python-with-AI-final-project/browser/`
-
-Notes: GitHub Pages on a free account needs a **public** repo, and the site is public. Only published data
-belongs here (Wurtzel 2012 is published). `_config.yml` keeps the build scripts and Excel tables off the site.
+Every push to `main` runs the Jekyll workflow, and the updated site is live about a minute later. Check
+progress in the **Actions** tab. `_config.yml` keeps the build scripts and Excel tables off the website.
+The site is public, so only published data belongs in this repository.
