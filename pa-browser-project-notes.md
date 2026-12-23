@@ -30,7 +30,6 @@ It is built on PA14 (NC_008463), shows log10 read coverage for two conditions (2
 | Protein genes (KEGG) | 5572 | 5892 |
 | Locus tag style | PA0001... | PA14_00010... |
 
-*Citation check:* the PA14 genome paper is Lee et al. 2006 (not "Li"), and the PAO1 paper is Stover et al. 2000. Please verify against your reference manager.
 
 **Notes**
 - Lee et al. 2006 reports a large chromosomal rearrangement in PAO1 relative to PA14 (it moves the replication terminus relative to the origin). Expect an inversion in whole-genome alignments, so any coordinate liftover must be synteny-block based and handle inversions.
@@ -52,7 +51,6 @@ What the paper actually contains (checked on the PMC full text):
 - **TSS method:** strand-specific 5'-end mapping with **TAP+ / TAP- libraries** (tobacco acid pyrophosphatase); positions with >= 5 uniquely mapped reads treated as reproducible TSSs.
 - **Accession:** the paper page I checked did not list a GEO/SRA number. Find it via GEO/SRA search (author, title) or the browser site.
 
-> **Important gap:** Wurtzel 2012 does **not** cover the LB / M9+succinate OD series (0.25-5), and it is **PA14 only**. The condition series and the PAO1 data must come from other datasets.
 
 ### 3.2 Other datasets to find (survey needed)
 - RNA-seq: LB and M9+succinate across growth (ODs of interest), PAO1 and PA14, with replicates.
