@@ -1,6 +1,8 @@
 # Python-with-AI-final-project
 Oshrit final project proposal. a project to program with AI a usefull system for my research in the Dar lab. Inspired by the work of Wurtzel et al.2012 in PLOS pathogens 
 
+link : https://oshritgeller-bit.github.io/Python-with-AI-final-project/browser/#gene=PA14_00560
+
 ## Proposals
 
 - [P. aeruginosa Transcriptome Browser project notes](pa-browser-project-notes.md)
