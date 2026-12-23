@@ -1,0 +1,9 @@
+# Jekyll settings for GitHub Pages (used by .github/workflows/jekyll-gh-pages.yml)
+title: PA14 Transcriptome Browser
+description: Wurtzel et al. 2012 PA14 transcriptome, 28 °C vs 37 °C
+# Inputs used only to build browser/data/browser_data.json; not needed on the site
+exclude:
+  - scripts
+  - data
+  - "Wurtzel et al 2012 data "
+  - LICENSE

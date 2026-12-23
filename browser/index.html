@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PA14 Transcriptome Browser · 28 °C vs 37 °C</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <h1>PA14 Transcriptome Browser</h1>
+      <p class="subtitle">
+        <i>P. aeruginosa</i> UCBPP-PA14 · LB, OD<sub>600</sub> 1.8 · 28 °C vs 37 °C ·
+        data from Wurtzel <i>et al.</i> 2012, Tables S2–S6
+      </p>
+    </div>
+    <form id="search-form" class="search" autocomplete="off">
+      <label for="search" class="visually-hidden">Search gene</label>
+      <input id="search" type="search"
+             placeholder="Locus tag, gene name, PAO1 tag, sRNA or product (e.g. PA14_00560, exoT, PA0044)">
+      <button type="submit">Go</button>
+      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+    </form>
+  </header>
+
+  <nav class="controls" aria-label="Genome navigation">
+    <button data-act="left2" title="Move far left">«</button>
+    <button data-act="left" title="Move left">‹</button>
+    <button data-act="zoomin" title="Zoom in">+ Zoom in</button>
+    <button data-act="zoomout" title="Zoom out">− Zoom out</button>
+    <button data-act="right" title="Move right">›</button>
+    <button data-act="right2" title="Move far right">»</button>
+    <form id="pos-form" class="pos">
+      <label for="pos">Position</label>
+      <input id="pos" type="text" spellcheck="false">
+      <button type="submit">Show</button>
+    </form>
+    <span class="hint">Drag the tracks to scroll · mouse wheel to zoom · click a feature for details</span>
+  </nav>
+
+  <section class="legend" aria-label="Legend">
+    <span><i class="sw sw-28"></i>28 °C bars · gene higher at 28 °C</span>
+    <span><i class="sw sw-37"></i>37 °C bars · gene higher at 37 °C</span>
+    <span><i class="sw sw-gene"></i>Gene, not temperature-regulated (not in Table S2)</span>
+    <span><i class="sw sw-srna"></i>sRNA</span>
+    <span><i class="sw sw-novel"></i>Novel ORF</span>
+    <span><span class="tss-ico">↱</span>TSS</span>
+    <span><span class="lasr-ico">◆</span>LasR site</span>
+  </section>
+
+  <main class="layout">
+    <section class="viewer-wrap">
+      <div id="viewer" class="viewer" aria-label="Genome tracks"></div>
+      <p class="note">
+        Expression bars: mean RPKM of the 2 replicates (log scale). The tables only give expression for the
+        378 genes that change with temperature (Table S2) and for the 200 sRNAs (Table S6). The full read
+        coverage that the original browser showed is not in the supplementary tables.
+      </p>
+    </section>
+    <aside id="details" class="details" aria-live="polite">
+      <h2>Details</h2>
+      <p>Click a gene, sRNA, TSS or LasR site to see its details.</p>
+    </aside>
+  </main>
+
+  <section class="tables">
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab active" data-tab="s2">Temperature-regulated genes (S2)</button>
+      <button role="tab" class="tab" data-tab="s6">sRNAs (S6)</button>
+      <button role="tab" class="tab" data-tab="s4">LasR sites (S4)</button>
+      <label class="filter">Show
+        <select id="filter">
+          <option value="all">all</option>
+          <option value="37C">higher at 37 °C</option>
+          <option value="28C">higher at 28 °C</option>
+        </select>
+      </label>
+      <span id="table-count" class="count"></span>
+    </div>
+    <div class="table-scroll"><table id="table"></table></div>
+  </section>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <footer>
+    Prototype. Coordinates: PA14 GenBank CP000438.1 (same as NC_008463.1). Gene names and products: NCBI
+    annotation. PAO1 homologs: Table S3, or the NCBI annotation note. Source: Wurtzel O, <i>et al.</i> (2012)
+    PLoS Pathog 8(9): e1002945.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
