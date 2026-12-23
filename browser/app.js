@@ -70,6 +70,7 @@ function render() {
   const span = S.end - S.start;
   const x = (bp) => LABEL_W + ((bp - S.start) / span) * plotW;
   const vis = (a, b) => b >= S.start && a <= S.end;
+  const cl = (X) => Math.min(W - PAD_R, Math.max(LABEL_W, X)); // keep marks inside the plot area
   const out = [];
   // label collision guard: one list of occupied [x1, x2] per text row
   const taken = {};
@@ -141,11 +142,11 @@ function render() {
     const a = Math.min(t.tss ?? t.start, t.start), b = Math.max(t.tss ?? t.end, t.end);
     if (!vis(a, b)) continue;
     const Y = tuRow[t.strand];
-    const X1 = x(a), X2 = x(b + 1);
+    const X1 = cl(x(a)), X2 = cl(x(b + 1));
     out.push(`<g class="feat${sel("t:" + t.tu)}" data-k="t:${t.tu}">` +
       `<line x1="${X1}" x2="${Math.max(X2, X1 + 2)}" y1="${Y}" y2="${Y}" stroke="${C.tu}" stroke-width="3" stroke-linecap="round"/>` +
       `<rect x="${X1}" y="${Y - 7}" width="${Math.max(4, X2 - X1)}" height="14" fill="transparent"/></g>`);
-    if (t.tss != null && showTss) {
+    if (t.tss != null && showTss && vis(t.tss, t.tss)) {
       const X = x(t.tss), dir = t.strand === "+" ? 1 : -1;
       const up = t.strand === "+" ? -14 : 14;
       out.push(`<g class="feat" data-k="t:${t.tu}"><path d="M${X} ${Y} v${up} h${9 * dir}" stroke="${C.tss}" stroke-width="2" fill="none"/>` +
@@ -167,17 +168,17 @@ function render() {
   for (const g of visGenes) {
     const e = d.expr.get(g.id);
     const fill = g.type === "novel" ? C.novel : e ? (e.up === "37C" ? C.c37 : C.c28) : C.gene;
-    const X1 = x(g.start), X2 = x(g.end + 1), Y = gRow[g.strand];
+    const X1 = cl(x(g.start)), X2 = cl(x(g.end + 1)), Y = gRow[g.strand];
     out.push(`<g class="feat${sel("g:" + g.id)}" data-k="g:${g.id}">` +
       `<path d="${arrowPath(X1, X2, Y, 18, g.strand)}" fill="${fill}"/>`);
     const w = X2 - X1;
     const full = geneLabel(g);
-    let lab = "";
-    if (full.length * CHAR_W < w + 30) lab = full;
-    else if (g.id.length * CHAR_W < w + 30) lab = g.id;
-    if (lab) {
-      const cx = Math.min(Math.max((X1 + X2) / 2, LABEL_W + (lab.length * CHAR_W) / 2), W - PAD_R - (lab.length * CHAR_W) / 2);
-      if (place("g" + g.strand, cx, lab)) out.push(`<text x="${cx}" y="${Y + 36}" text-anchor="middle">${esc(lab)}</text>`);
+    // full label "PA14_xxxxx (name)" when it does not collide with a neighbour, else the locus tag alone
+    if (g.id.length * CHAR_W < w + 30) {
+      for (const lab of g.name ? [full, g.id] : [g.id]) {
+        const cx = Math.min(Math.max((X1 + X2) / 2, LABEL_W + (lab.length * CHAR_W) / 2), W - PAD_R - (lab.length * CHAR_W) / 2);
+        if (place("g" + g.strand, cx, lab)) { out.push(`<text x="${cx}" y="${Y + 36}" text-anchor="middle">${esc(lab)}</text>`); break; }
+      }
     }
     out.push(`</g>`);
   }
@@ -190,7 +191,7 @@ function render() {
   const rRow = { "+": rTop + 6, "-": rTop + 40 };
   for (const s of d.srnas) {
     if (!vis(s.start, s.end)) continue;
-    const X1 = x(s.start), X2 = x(s.end + 1), Y = rRow[s.strand];
+    const X1 = cl(x(s.start)), X2 = cl(x(s.end + 1)), Y = rRow[s.strand];
     out.push(`<g class="feat${sel("s:" + s.key)}" data-k="s:${s.key}"><path d="${arrowPath(X1, X2, Y, 14, s.strand)}" fill="${C.srna}"/>`);
     const w = X2 - X1;
     if (s.id.length * CHAR_W < w + 40 && place("s" + s.strand, (X1 + X2) / 2, s.id)) out.push(`<text x="${(X1 + X2) / 2}" y="${Y + 30}" text-anchor="middle">${esc(s.id)}</text>`);
