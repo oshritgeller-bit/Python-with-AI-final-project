@@ -4,8 +4,8 @@
 "use strict";
 
 const C = {
-  c28: "#b080ee", c37: "#7a30d6", gene: "#4a3d63", srna: "#e0c8ff", novel: "#8f7bb0",
-  tu: "#9a86bf", tss: "#d6bcff", lasr: "#f2e6ff", text: "#ece3fa", dim: "#b9a9d4", line: "#2e2440",
+  c28: "#b080ee", c37: "#8644e6", gene: "#544870", srna: "#e0c8ff", novel: "#8f7bb0",
+  tu: "#9a86bf", tss: "#d6bcff", lasr: "#f2e6ff", text: "#ece3fa", dim: "#b9a9d4", line: "#3a3a3f",
 };
 const LABEL_W = 120;          // left gutter for track names
 const PAD_R = 14;
@@ -108,7 +108,7 @@ function render() {
   for (const [lane, key, color, label] of [[0, "v28", C.c28, "28 °C"], [1, "v37", C.c37, "37 °C"]]) {
     const top = y + 6, base = y + laneH;
     const yv = (v) => base - (Math.log10((v ?? 0) + 1) / d.logMax) * (laneH - 10);
-    out.push(`<rect x="${LABEL_W}" y="${top}" width="${plotW}" height="${base - top}" fill="#0e0a16"/>`);
+    out.push(`<rect x="${LABEL_W}" y="${top}" width="${plotW}" height="${base - top}" fill="#202023"/>`);
     out.push(`<text class="track-label" x="10" y="${top + 18}">${label}</text>`);
     out.push(`<text class="track-label" x="10" y="${top + 36}" style="font-weight:normal">RPKM</text>`);
     for (let p = 1; p <= d.logMax; p += d.logMax > 4 ? 2 : 1) {
@@ -201,7 +201,7 @@ function render() {
     const pos = l.site_start != null ? (l.site_start + l.site_end) / 2 : l.tss;
     if (pos == null || !vis(pos, pos)) return;
     const X = x(pos), Y = rTop + 91;
-    out.push(`<g class="feat${sel("l:" + i)}" data-k="l:${i}"><path d="M${X} ${Y - 9} l7 9 l-7 9 l-7 -9 z" fill="${C.lasr}" stroke="#0a0710" stroke-width="2"/>` +
+    out.push(`<g class="feat${sel("l:" + i)}" data-k="l:${i}"><path d="M${X} ${Y - 9} l7 9 l-7 9 l-7 -9 z" fill="${C.lasr}" stroke="#1c1c1e" stroke-width="2"/>` +
       `<rect x="${X - 10}" y="${Y - 12}" width="20" height="24" fill="transparent"/></g>`);
   });
   y = rTop + 110;

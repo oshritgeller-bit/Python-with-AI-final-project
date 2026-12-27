@@ -1,15 +1,15 @@
 /* PA14 transcriptome browser: dark theme, black / purple / lilac, Arial >= 14px */
 :root {
-  --bg: #050308;          /* page: near black */
-  --surface: #0a0710;     /* panels and track area (palette validated on this) */
-  --surface-2: #151021;
-  --line: #2e2440;        /* grid, borders */
+  --bg: #181818;          /* page: soft charcoal */
+  --surface: #1c1c1e;     /* panels and track area (palette validated on this) */
+  --surface-2: #26262a;
+  --line: #3a3a3f;        /* grid, borders */
   --text: #ece3fa;        /* main text, light lilac-white */
   --text-dim: #b9a9d4;    /* secondary text */
   --accent: #d6bcff;      /* headings, links */
   --c28: #b080ee;         /* 28 °C  - lilac  (data colour) */
-  --c37: #7a30d6;         /* 37 °C  - purple (data colour) */
-  --gene: #4a3d63;        /* gene with no temperature call */
+  --c37: #8644e6;         /* 37 °C  - purple (data colour) */
+  --gene: #544870;        /* gene with no temperature call */
   --srna: #e0c8ff;
   --novel: #8f7bb0;
   --font: Arial, Helvetica, sans-serif;
@@ -36,7 +36,7 @@ a { color: var(--accent); }
   display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between;
   padding: 18px 24px 14px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(90deg, #0d0717 0%, #1a0d2e 100%);
+  background: linear-gradient(90deg, #181818 0%, #241c32 100%);
 }
 h1 { margin: 0; font-size: 26px; color: var(--accent); letter-spacing: .2px; }
 .subtitle { margin: 4px 0 0; color: var(--text-dim); font-size: 15px; }
@@ -52,9 +52,9 @@ button {
   background: var(--surface-2); color: var(--text);
   border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; cursor: pointer;
 }
-button:hover { background: #241a36; border-color: var(--c37); }
+button:hover { background: #2e2838; border-color: var(--c37); }
 .search button[type=submit], .pos button { background: var(--c37); border-color: var(--c37); color: #fff; }
-.search button[type=submit]:hover, .pos button:hover { background: #8c45e6; }
+.search button[type=submit]:hover, .pos button:hover { background: #9558ee; }
 
 .suggestions {
   position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
@@ -64,7 +64,7 @@ button:hover { background: #241a36; border-color: var(--c37); }
 }
 .suggestions li { padding: 8px 12px; cursor: pointer; font-size: 15px; }
 .suggestions li .sub { color: var(--text-dim); font-size: 14px; }
-.suggestions li[aria-selected=true], .suggestions li:hover { background: #2a1d40; }
+.suggestions li[aria-selected=true], .suggestions li:hover { background: #2e2640; }
 
 /* ---------- controls + legend ---------- */
 .controls {
@@ -123,7 +123,7 @@ button:hover { background: #241a36; border-color: var(--c37); }
   display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 14px; color: #fff;
 }
 .pill.p37 { background: var(--c37); }
-.pill.p28 { background: var(--c28); color: #120a1e; }
+.pill.p28 { background: var(--c28); color: #181818; }
 .details .mini { margin-top: 6px; }
 .details .mini .row { display: grid; grid-template-columns: 110px 1fr 70px; gap: 8px; align-items: center; margin: 4px 0; }
 .details .mini .bar { height: 14px; border-radius: 0 4px 4px 0; }
@@ -138,7 +138,7 @@ button:hover { background: #241a36; border-color: var(--c37); }
 .count { color: var(--text-dim); font-size: 14px; margin-left: auto; }
 .table-scroll { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
-th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #1e1730; white-space: nowrap; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #2c2c30; white-space: nowrap; }
 th {
   position: sticky; top: 0; background: var(--surface-2); color: var(--accent);
   cursor: pointer; font-weight: bold;
@@ -146,12 +146,12 @@ th {
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.wrap { white-space: normal; min-width: 220px; }
 tbody tr { cursor: pointer; }
-tbody tr:hover { background: #1b1329; }
+tbody tr:hover { background: #2a2433; }
 
 /* ---------- tooltip + footer ---------- */
 .tooltip {
   position: fixed; z-index: 50; pointer-events: none; max-width: 360px;
-  background: #1c1430; color: var(--text); border: 1px solid var(--c37); border-radius: 6px;
+  background: #26222e; color: var(--text); border: 1px solid var(--c37); border-radius: 6px;
   padding: 8px 10px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
 }
 .tooltip b { color: var(--accent); }
