@@ -33,6 +33,10 @@ PA14 GenBank annotation (CP000438.1).
 - **Zoom to single nucleotides**: below 30 kb, a track shows RNA 3′ ends at single-nucleotide resolution
   (37 °C, four conditions). At about 100 bp the DNA sequence of both strands appears.
 - **Share a view**: the address bar keeps the gene or position, e.g. `…/browser/#gene=PA14_45960`.
+- **Save a TIFF image (Pseudom-TIFF button, top right)**: draw a rectangle anywhere on the page (genome
+  tracks, gene details, expression, tables, or the whole page), move and resize it or type exact numbers, add
+  a description, and pick 96–600 dpi. The description is stored inside the file (TIFF ImageDescription and
+  XMP) and can also be printed under the image. Everything happens in your browser: nothing is uploaded.
 
 ### Tracks
 
@@ -65,6 +69,7 @@ Gene labels always show the locus tag, plus the short name when there is one, e.
 | Path | What it is |
 |---|---|
 | [`browser/`](browser/) | The website: HTML, CSS, JavaScript and `data/browser_data.json` |
+| [`browser/capture.js`](browser/capture.js) | The Pseudom-TIFF capture tool: selection rectangle, page rendering and a small TIFF encoder (no libraries) |
 | [`scripts/build_browser_data.py`](scripts/build_browser_data.py) | Python: reads Tables S2–S6 + the annotation, writes the data file |
 | [`scripts/build_3prime_track.py`](scripts/build_3prime_track.py) | Python: converts GSE173073 3′ ends to reference coordinates, normalizes, writes 25 kb chunks + sequence |
 | [`Wurtzel et al 2012 data /`](Wurtzel%20et%20al%202012%20data%20/) | The supplementary Excel tables S2–S6 (input to the build script) |
@@ -101,6 +106,17 @@ To share it with lab colleagues on the same network:
 python3 -m http.server 8000 --bind 0.0.0.0
 ipconfig getifaddr en0        # your IP on macOS; colleagues open http://<your-IP>:8000
 ```
+
+### Security of the site
+
+- The page loads only its own files. A Content-Security-Policy in `browser/index.html` blocks scripts from
+  other sites, inline scripts, plug-ins and form submissions.
+- No third-party libraries. The TIFF tool runs entirely in the browser and makes no network requests.
+- The capture is drawn from a copy of the page with scripts and event handlers removed, loaded as an image,
+  which browsers never allow to run code.
+- The description is treated only as text, never as HTML. File names are reduced to letters, digits, `-` and `_`
+  and always end in `.tif`, so a download can never be a program.
+- A TIFF holds only pixels and text tags; it cannot carry code that runs on the user's computer.
 
 ### Publishing
 
