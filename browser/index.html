@@ -36,6 +36,9 @@
       <input id="pos" type="text" spellcheck="false">
       <button type="submit">Show</button>
     </form>
+    <label class="tp-pick" hidden>3′ ends:
+      <select id="tp-cond" aria-label="Condition for the 3′ end track"></select>
+    </label>
     <span class="hint">Drag the tracks to scroll · mouse wheel to zoom · click a feature for details</span>
   </nav>
 
@@ -47,6 +50,7 @@
     <span><i class="sw sw-novel"></i>Novel ORF</span>
     <span><span class="tss-ico">↱</span>TSS</span>
     <span><span class="lasr-ico">◆</span>LasR site</span>
+    <span><i class="sw sw-tp"></i>RNA 3′ ends, single nucleotide (zoom ≤ 30 kb)</span>
   </section>
 
   <main class="layout">
@@ -56,6 +60,12 @@
         Expression bars: mean RPKM of the 2 replicates (log scale). The tables only give expression for the
         378 genes that change with temperature (Table S2) and for the 200 sRNAs (Table S6). The full read
         coverage that the original browser showed is not in the supplementary tables.
+      </p>
+      <p class="note">
+        3′ ends: Konikkat <i>et al.</i> 2021 (GEO GSE173073), 37 °C, mean of replicates, reads per million 3′ ends
+        outside tRNA and rRNA. Mapped by the authors to a different PA14 isolate (Cooper lab) and converted to these
+        coordinates by sequence matching (99.78% of test points exact). rRNA operons are masked; one weak replicate
+        (GSM5259356) is excluded. The axis stops at 10,000 RPM: a ▲ marks higher ends (mostly tRNAs); hover for the value. Zoom to about 100 bp to read the DNA sequence.
       </p>
     </section>
     <aside id="details" class="details" aria-live="polite">
@@ -86,7 +96,7 @@
   <footer>
     Prototype. Coordinates: PA14 GenBank CP000438.1 (same as NC_008463.1). Gene names and products: NCBI
     annotation. PAO1 homologs: Table S3, or the NCBI annotation note. Source: Wurtzel O, <i>et al.</i> (2012)
-    PLoS Pathog 8(9): e1002945.
+    PLoS Pathog 8(9): e1002945. 3′ ends: Konikkat S, <i>et al.</i> (2021) PLoS Genet 17(7): e1009634, GEO GSE173073.
   </footer>
 
   <script src="app.js"></script>

@@ -10,7 +10,13 @@ const C = {
 const LABEL_W = 120;          // left gutter for track names
 const PAD_R = 14;
 const CHAR_W = 8.2;           // approx width of one 14px Arial character
-const MIN_SPAN = 200;         // most zoomed-in window, bp
+const MIN_SPAN = 40;          // most zoomed-in window, bp (single nucleotides readable)
+const TP_SPAN = 30000;        // 3' ends are shown when the window is at most this wide
+const TP_VMAX = 1e4;          // top of the shared log axis for 3' ends, RPM (higher values are capped)
+const SEQ_PX = 9;             // pixels per base needed to print the sequence
+const C_TP = "#d9cfe8";       // 3' ends: pale lilac-grey, distinct from the 28/37 °C colours
+/* single-nucleotide data (GSE173073 3' ends + reference sequence), loaded in 25 kb chunks */
+const TP = { meta: null, cond: "Pl_U", chunks: new Map(), seq: new Map(), pending: new Set() };
 
 const S = { data: null, start: 50000, end: 70000, selected: null, tab: "s2", sort: null };
 const $ = (id) => document.getElementById(id);
@@ -184,6 +190,83 @@ function render() {
   }
   y = gTop + 94;
 
+  // ---------- DNA sequence (only when single bases are wide enough to read)
+  const pxPerBp = plotW / span;
+  if (TP.meta && pxPerBp >= SEQ_PX) {
+    const sTop = y;
+    out.push(`<text class="track-label" x="10" y="${sTop + 18}">Sequence</text>`);
+    const seq = seqRange(Math.floor(S.start), Math.ceil(S.end));
+    if (seq == null) out.push(`<text x="${LABEL_W + 10}" y="${sTop + 18}" fill="${C.dim}">loading…</text>`);
+    else {
+      const comp = { A: "T", T: "A", G: "C", C: "G" };
+      for (let i = 0; i < seq.length; i++) {
+        const p = Math.floor(S.start) + i, X = x(p + 0.5);
+        if (X < LABEL_W || X > W - PAD_R) continue;
+        out.push(`<text x="${X}" y="${sTop + 16}" text-anchor="middle">${seq[i]}</text>` +
+          `<text x="${X}" y="${sTop + 36}" text-anchor="middle" fill="${C.dim}">${comp[seq[i]] ?? "N"}</text>`);
+      }
+      out.push(`<text class="axis" x="${LABEL_W - 8}" y="${sTop + 16}" text-anchor="end" fill="${C.dim}">5′ +</text>` +
+        `<text class="axis" x="${LABEL_W - 8}" y="${sTop + 36}" text-anchor="end" fill="${C.dim}">3′ −</text>`);
+    }
+    y = sTop + 46;
+  }
+
+  // ---------- 3' ends at single-nucleotide resolution (GSE173073)
+  if (TP.meta) {
+    const cm = TP.meta.conditions[TP.cond];
+    out.push(`<text class="track-label" x="10" y="${y + 18}">3′ ends</text>` +
+      `<text x="${LABEL_W}" y="${y + 18}" fill="${C.dim}">RNA 3′ ends per nucleotide · ${esc(cm.label)}, 37 °C · reads per million (log scale) · GSE173073</text>`);
+    const eTop = y + 18, half = 80, mid = eTop + 8 + half, eBot = mid + half;
+    out.push(`<rect x="${LABEL_W}" y="${eTop + 8}" width="${plotW}" height="${2 * half}" fill="#202023"/>`);
+    if (span > TP_SPAN) {
+      out.push(`<text x="${LABEL_W + 12}" y="${mid + 5}" fill="${C.dim}">Zoom in to ${fmt(TP_SPAN / 1000)} kb or less to see RNA 3′ ends at single-nucleotide resolution (${esc(cm.label)}, GSE173073)</text>`);
+    } else {
+      const frac = (v) => Math.min(1, Math.log10(1 + v) / Math.log10(1 + TP_VMAX));
+      for (const t of [10, 100, 1000, 10000]) {
+        for (const sg of [-1, 1]) {
+          const Y = mid - sg * frac(t) * half;
+          out.push(`<line class="grid" x1="${LABEL_W}" x2="${W - PAD_R}" y1="${Y}" y2="${Y}" stroke-dasharray="2 4"/>`);
+          out.push(`<text class="axis" x="${LABEL_W - 6}" y="${Y + 5}" text-anchor="end" fill="${C.dim}">${fmt(t)}</text>`);
+        }
+      }
+      // masked rRNA operons
+      for (const m of TP.meta.masked) {
+        if (!vis(m.start, m.end)) continue;
+        const X1 = cl(x(m.start)), X2 = cl(x(m.end + 1));
+        out.push(`<rect x="${X1}" y="${eTop + 8}" width="${Math.max(2, X2 - X1)}" height="${2 * half}" fill="url(#hatch)"/>`);
+        if (X2 - X1 > 220) out.push(`<text x="${(X1 + X2) / 2}" y="${mid + 5}" text-anchor="middle" fill="${C.dim}">rRNA operon: masked (reads multimap)</text>`);
+      }
+      const data = tpRange(TP.cond, S.start, S.end);
+      if (data == null) out.push(`<text x="${LABEL_W + 12}" y="${mid + 5}" fill="${C.dim}">loading…</text>`);
+      else {
+        for (const [strand, sg] of [["+", 1], ["-", -1]]) {
+          // one bar per base when bases are wide; otherwise the maximum per pixel column
+          const cols = new Map();
+          for (const [p, v] of data[strand]) {
+            const key = pxPerBp >= 2 ? p : Math.floor(x(p));
+            const c = cols.get(key);
+            if (!c || v > c[1]) cols.set(key, [p, v]);
+          }
+          const bw = Math.max(1, pxPerBp >= 2 ? pxPerBp * 0.8 : 1.2);
+          for (const [p, v] of cols.values()) {
+            const X = x(p) + (pxPerBp >= 2 ? pxPerBp * 0.1 : 0), h = Math.max(1, frac(v) * half);
+            if (X < LABEL_W || X > W - PAD_R) continue;
+            out.push(`<rect x="${X}" y="${sg > 0 ? mid - h : mid}" width="${bw}" height="${h}" fill="${C_TP}"/>`);
+            if (v > TP_VMAX) { // capped: small triangle at the end of the bar
+              const Yc = sg > 0 ? mid - half : mid + half, cx = X + bw / 2;
+              out.push(`<path d="M${cx - 5} ${Yc + sg * 7} L${cx + 5} ${Yc + sg * 7} L${cx} ${Yc} Z" fill="${C.text}"/>`);
+            }
+          }
+        }
+      }
+      out.push(`<line x1="${LABEL_W}" x2="${W - PAD_R}" y1="${mid}" y2="${mid}" stroke="${C.line}"/>`);
+      out.push(`<text class="axis" x="${W - PAD_R - 6}" y="${eTop + 26}" text-anchor="end" fill="${C.dim}">+ strand ↑</text>` +
+        `<text class="axis" x="${W - PAD_R - 6}" y="${eBot - 8}" text-anchor="end" fill="${C.dim}">− strand ↓</text>`);
+      out.push(`<rect class="feat-tp" data-tp="1" x="${LABEL_W}" y="${eTop + 8}" width="${plotW}" height="${2 * half}" fill="transparent"/>`);
+    }
+    y = eBot + 10;
+  }
+
   // ---------- sRNAs + LasR sites
   const rTop = y;
   out.push(`<text class="track-label" x="10" y="${rTop + 20}">sRNAs</text>`);
@@ -206,7 +289,9 @@ function render() {
   });
   y = rTop + 110;
 
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${y}" height="${y}" role="img" aria-label="Genome tracks ${fmt(S.start)}-${fmt(S.end)}">${out.join("")}</svg>`;
+  const defs = `<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+    `<rect width="8" height="8" fill="#26262a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3a3a3f" stroke-width="3"/></pattern></defs>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${y}" height="${y}" role="img" aria-label="Genome tracks ${fmt(S.start)}-${fmt(S.end)}">${defs}${out.join("")}</svg>`;
   $("pos").value = `${fmt(Math.round(S.start))}-${fmt(Math.round(S.end))}`;
 }
 const sel = (k) => (S.selected === k ? " selected" : "");
@@ -231,6 +316,80 @@ function fmtBp(t, step) {
   if (step >= 1e6) return `${t / 1e6} Mb`;
   if (step >= 1000) return `${fmt(t / 1000)} kb`;
   return fmt(t);
+}
+
+
+/* ------------------------------------------------- single-nucleotide chunks */
+const chunkIdx = (p) => Math.floor((p - 1) / TP.meta.chunk);
+function chunkRange(a, b) {
+  const out = [];
+  for (let i = Math.max(0, chunkIdx(Math.max(1, a))); i <= Math.min(TP.meta.chunks - 1, chunkIdx(b)); i++) out.push(i);
+  return out;
+}
+function requestChunks(kind, idxs) {
+  const store = kind === "tp" ? TP.chunks : TP.seq;
+  const missing = idxs.filter((i) => !store.has(i) && !TP.pending.has(kind + i));
+  if (!missing.length) return;
+  Promise.all(missing.map((i) => {
+    TP.pending.add(kind + i);
+    const url = kind === "tp" ? `data/threeprime/chunk_${String(i).padStart(4, "0")}.json` : `data/seq/chunk_${String(i).padStart(4, "0")}.txt`;
+    return fetch(url).then((r) => (r.ok ? (kind === "tp" ? r.json() : r.text()) : null)).then((v) => {
+      store.set(i, kind === "tp" && v ? decodeChunk(v) : v ?? "");
+      TP.pending.delete(kind + i);
+    });
+  })).then(render).catch(() => {});
+}
+/* chunk tracks are flat lists [delta position, RPM*100, ...] */
+function decodeChunk(c) {
+  const out = {};
+  for (const [k, flat] of Object.entries(c.tracks)) {
+    const arr = [];
+    let p = c.start;
+    for (let i = 0; i < flat.length; i += 2) { p += flat[i]; arr.push([p, flat[i + 1] / 100]); }
+    out[k] = arr;
+  }
+  return out;
+}
+/* {"+": [[pos, rpm], ...], "-": [...]} for one condition in [a, b], or null while loading */
+function tpRange(cond, a, b) {
+  const idxs = chunkRange(Math.floor(a), Math.ceil(b));
+  if (idxs.some((i) => !TP.chunks.has(i))) { requestChunks("tp", idxs); return null; }
+  const res = { "+": [], "-": [] };
+  for (const i of idxs) for (const st of ["+", "-"]) {
+    for (const pv of TP.chunks.get(i)?.[cond + st] ?? []) if (pv[0] >= a && pv[0] <= b) res[st].push(pv);
+  }
+  return res;
+}
+function tpValue(cond, strand, p) {
+  const c = TP.chunks.get(chunkIdx(p));
+  const pv = c?.[cond + strand]?.find((q) => q[0] === p);
+  return pv ? pv[1] : 0;
+}
+function seqRange(a, b) {
+  const idxs = chunkRange(a, b);
+  if (idxs.some((i) => !TP.seq.has(i))) { requestChunks("seq", idxs); return null; }
+  let s = "";
+  for (const i of idxs) s += TP.seq.get(i);
+  const first = idxs[0] * TP.meta.chunk + 1;
+  return s.slice(a - first, b - first + 1);
+}
+/* tooltip for the 3' end lane: strongest end within 4 px of the pointer */
+function tpTooltip(clientX, clientY, rect, laneRect) {
+  const plotW = rect.width - LABEL_W - PAD_R;
+  const span = S.end - S.start;
+  const bp = S.start + ((clientX - rect.left - LABEL_W) / plotW) * span;
+  const tol = Math.max(0.5, (4 / plotW) * span);
+  const strand = clientY < laneRect.top + laneRect.height / 2 ? "+" : "-";
+  const data = tpRange(TP.cond, bp - tol, bp + tol);
+  if (!data || !data[strand].length) return "";
+  const [p, v] = data[strand].reduce((m, q) => (q[1] > m[1] ? q : m));
+  const others = Object.entries(TP.meta.conditions).map(([k, c]) =>
+    `${esc(c.label)}: ${fmtR(tpValue(k, strand, p))}`).join("<br>");
+  if (!TP.seq.has(chunkIdx(p))) requestChunks("seq", [chunkIdx(p)]);
+  const base = TP.seq.get(chunkIdx(p))?.[p - 1 - chunkIdx(p) * TP.meta.chunk];
+  return `<b>3′ end at ${fmt(p)} (${strand} strand)</b>${base ? ` · base ${strand === "+" ? base : ({ A: "T", T: "A", G: "C", C: "G" }[base] ?? "N")}` : ""}<br>` +
+    `${esc(TP.meta.conditions[TP.cond].label)}: <b>${fmtR(v)} RPM</b><br><span style="color:${C.dim}">${others}</span><br>` +
+    `<span style="color:${C.dim}">GSE173073 · mean of replicates</span>`;
 }
 
 /* --------------------------------------------------------------- navigate */
@@ -468,9 +627,15 @@ function wire() {
       }
       return;
     }
-    const k = ev.target.closest(".feat")?.dataset.k;
-    if (!k) { tip.hidden = true; return; }
-    tip.innerHTML = tooltipFor(k);
+    let html = "";
+    if (ev.target.dataset?.tp) {
+      html = tpTooltip(ev.clientX, ev.clientY, viewer.getBoundingClientRect(), ev.target.getBoundingClientRect());
+    } else {
+      const k = ev.target.closest(".feat")?.dataset.k;
+      if (k) html = tooltipFor(k);
+    }
+    if (!html) { tip.hidden = true; return; }
+    tip.innerHTML = html;
     tip.hidden = false;
     const r = tip.getBoundingClientRect();
     tip.style.left = `${Math.min(ev.clientX + 14, window.innerWidth - r.width - 8)}px`;
@@ -540,8 +705,24 @@ function fromHash() {
   goToGene("PA14_00560"); // exoT, a T3SS gene higher at 37 °C, as the start page
 }
 
+async function loadTP() {
+  try {
+    const r = await fetch("data/threeprime/meta.json");
+    if (!r.ok) return;
+    TP.meta = await r.json();
+    const selEl = $("tp-cond");
+    selEl.innerHTML = Object.entries(TP.meta.conditions).map(([k, c]) =>
+      `<option value="${k}">${esc(c.label)} (${c.replicates} reps)</option>`).join("");
+    selEl.value = TP.cond;
+    selEl.addEventListener("change", () => { TP.cond = selEl.value; render(); });
+    selEl.parentElement.hidden = false;
+    render();
+  } catch { /* the browser works without the 3' end track */ }
+}
+
 load().then((d) => {
   S.data = d;
+  loadTP();
   buildIndex();
   wire();
   fromHash();

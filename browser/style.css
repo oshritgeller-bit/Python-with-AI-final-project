@@ -87,6 +87,9 @@ button:hover { background: #2e2838; border-color: var(--c37); }
 .sw-gene { background: var(--gene); }
 .sw-srna { background: var(--srna); }
 .sw-novel { background: var(--novel); }
+.sw-tp { background: #d9cfe8; width: 4px; height: 14px; border-radius: 1px; }
+.tp-pick { display: inline-flex; gap: 8px; align-items: center; color: var(--text-dim); font-size: 15px; margin-left: 12px; }
+.tp-pick[hidden] { display: none; }
 .tss-ico { color: var(--accent); font-size: 16px; }
 .lasr-ico { color: #f2e6ff; font-size: 14px; }
 

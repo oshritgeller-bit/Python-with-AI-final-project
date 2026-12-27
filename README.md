@@ -30,6 +30,8 @@ PA14 GenBank annotation (CP000438.1).
   transcription unit, TSS and 5′ UTR.
 - **Browse the tables** of temperature-regulated genes, sRNAs and LasR sites. Click a column to sort it,
   or a row to jump to that gene.
+- **Zoom to single nucleotides**: below 30 kb, a track shows RNA 3′ ends at single-nucleotide resolution
+  (37 °C, four conditions). At about 100 bp the DNA sequence of both strands appears.
 - **Share a view**: the address bar keeps the gene or position, e.g. `…/browser/#gene=PA14_45960`.
 
 ### Tracks
@@ -41,11 +43,15 @@ PA14 GenBank annotation (CP000438.1).
 | Genes, colored by the temperature they are higher at | NCBI annotation CP000438.1 + Table S5 (novel ORFs) |
 | sRNAs | Table S6 (200 sRNAs) |
 | LasR binding sites | Table S4 (63 sites) |
+| RNA 3′ ends per nucleotide, 37 °C: planktonic and biofilm, ± azithromycin | Konikkat *et al.* 2021, GEO [GSE173073](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE173073) |
+| DNA sequence (at base-level zoom) | PA14 genome CP000438.1 |
 
 Gene labels always show the locus tag, plus the short name when there is one, e.g. `PA14_00560 (exoT)`.
 
 > **Note:** this is a prototype. The supplementary tables give expression values only for the 378
 > temperature-regulated genes and the sRNAs, not the full read coverage of the original browser.
+> The 3′-end track comes from a different study and PA14 isolate (Cooper lab); its positions were converted
+> to the reference genome by direct sequence matching (99.78% exact). rRNA operons are masked.
 
 ---
 
@@ -60,6 +66,8 @@ Gene labels always show the locus tag, plus the short name when there is one, e.
 |---|---|
 | [`browser/`](browser/) | The website: HTML, CSS, JavaScript and `data/browser_data.json` |
 | [`scripts/build_browser_data.py`](scripts/build_browser_data.py) | Python: reads Tables S2–S6 + the annotation, writes the data file |
+| [`scripts/build_3prime_track.py`](scripts/build_3prime_track.py) | Python: converts GSE173073 3′ ends to reference coordinates, normalizes, writes 25 kb chunks + sequence |
+| [`Wurtzel et al 2012 data /`](Wurtzel%20et%20al%202012%20data%20/) | The supplementary Excel tables S2–S6 (input to the build script) |
 | [`data/annotation/CP000438.1.ft`](data/annotation/CP000438.1.ft) | PA14 GenBank annotation from NCBI |
 | [`.github/workflows/jekyll-gh-pages.yml`](.github/workflows/jekyll-gh-pages.yml) | Publishes the site to GitHub Pages on every push to `main` |
 
@@ -71,8 +79,11 @@ Gene labels always show the locus tag, plus the short name when there is one, e.
 
 ```bash
 pip install pandas openpyxl
-python3 scripts/build_browser_data.py
+python3 scripts/build_browser_data.py      # Wurtzel tables -> browser/data/browser_data.json
+python3 scripts/build_3prime_track.py      # GSE173073 -> browser/data/threeprime/, browser/data/seq/
 ```
+
+The second script downloads its inputs from GEO and NCBI (~45 MB) into `data/` the first time.
 
 ### Run it on your own computer
 

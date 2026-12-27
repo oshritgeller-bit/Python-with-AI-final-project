@@ -1,0 +1,132 @@
+{
+ "source": "Konikkat et al. 2021, PLoS Genet 17:e1009634, GEO GSE173073",
+ "doi": "10.1371/journal.pgen.1009634",
+ "note": "3'-end RNA-seq, 37 \u00b0C. Mapped by the authors to the Cooper lab PA14 isolate and lifted to CP000438.1 with a direct sequence map (99.78% of test points exact). rRNA operons masked.",
+ "chunk": 25000,
+ "chunks": 262,
+ "length": 6537648,
+ "units": "RPM (per million 3' ends outside tRNA and rRNA), mean of replicates",
+ "conditions": {
+  "Pl_U": {
+   "label": "Planktonic",
+   "replicates": 3,
+   "max": 145892.0
+  },
+  "Pl_AZ": {
+   "label": "Planktonic + azithromycin",
+   "replicates": 3,
+   "max": 117732.19
+  },
+  "BF_U": {
+   "label": "Biofilm",
+   "replicates": 3,
+   "max": 237811.16
+  },
+  "BF_AZ": {
+   "label": "Biofilm + azithromycin",
+   "replicates": 2,
+   "max": 562852.95
+  }
+ },
+ "masked": [
+  {
+   "start": 733045,
+   "end": 738301,
+   "reason": "rRNA operon (multimapping reads)"
+  },
+  {
+   "start": 4951970,
+   "end": 4957219,
+   "reason": "rRNA operon (multimapping reads)"
+  },
+  {
+   "start": 5535978,
+   "end": 5541233,
+   "reason": "rRNA operon (multimapping reads)"
+  },
+  {
+   "start": 6312448,
+   "end": 6317704,
+   "reason": "rRNA operon (multimapping reads)"
+  }
+ ],
+ "samples": [
+  {
+   "sample": "GSM5259364_PA_Pl_U1",
+   "condition": "Pl_U",
+   "norm_total": 3694399,
+   "trna_ends": 3651785,
+   "dropped_masked_or_unmapped": 691093
+  },
+  {
+   "sample": "GSM5259365_PA_Pl_U2",
+   "condition": "Pl_U",
+   "norm_total": 3021744,
+   "trna_ends": 1667094,
+   "dropped_masked_or_unmapped": 644939
+  },
+  {
+   "sample": "GSM5259366_PA_Pl_U3",
+   "condition": "Pl_U",
+   "norm_total": 2947832,
+   "trna_ends": 2931114,
+   "dropped_masked_or_unmapped": 527060
+  },
+  {
+   "sample": "GSM5259361_PA_Pl_AZ1",
+   "condition": "Pl_AZ",
+   "norm_total": 2531093,
+   "trna_ends": 2691273,
+   "dropped_masked_or_unmapped": 552326
+  },
+  {
+   "sample": "GSM5259362_PA_Pl_AZ2",
+   "condition": "Pl_AZ",
+   "norm_total": 2551599,
+   "trna_ends": 2233297,
+   "dropped_masked_or_unmapped": 378263
+  },
+  {
+   "sample": "GSM5259363_PA_Pl_AZ3",
+   "condition": "Pl_AZ",
+   "norm_total": 2671472,
+   "trna_ends": 375035,
+   "dropped_masked_or_unmapped": 188985
+  },
+  {
+   "sample": "GSM5259358_PA_BF_U1",
+   "condition": "BF_U",
+   "norm_total": 3420899,
+   "trna_ends": 3706531,
+   "dropped_masked_or_unmapped": 1267669
+  },
+  {
+   "sample": "GSM5259359_PA_BF_U2",
+   "condition": "BF_U",
+   "norm_total": 3401137,
+   "trna_ends": 3244997,
+   "dropped_masked_or_unmapped": 767418
+  },
+  {
+   "sample": "GSM5259360_PA_BF_U3",
+   "condition": "BF_U",
+   "norm_total": 2789349,
+   "trna_ends": 3545137,
+   "dropped_masked_or_unmapped": 438801
+  },
+  {
+   "sample": "GSM5259355_PA_BF_AZ1",
+   "condition": "BF_AZ",
+   "norm_total": 2643562,
+   "trna_ends": 6397932,
+   "dropped_masked_or_unmapped": 707309
+  },
+  {
+   "sample": "GSM5259357_PA_BF_AZ3",
+   "condition": "BF_AZ",
+   "norm_total": 2076958,
+   "trna_ends": 3518489,
+   "dropped_masked_or_unmapped": 568964
+  }
+ ]
+}
