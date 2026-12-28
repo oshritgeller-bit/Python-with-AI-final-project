@@ -15,7 +15,11 @@ No installation needed. It opens in any web browser.
 
 ## What it is
 
-An interactive dark-mode genome browser for the *Pseudomonas aeruginosa* **PA14** transcriptome, comparing
+*Pseudomonas aeruginosa* is a pathogenic Gram-negative bacterium and a main model organism for bacterial
+social behavior and quorum sensing. It is widely studied because it is abundant in the environment,
+resistant to multiple drugs, and very dangerous to people with cystic fibrosis and to immunodeficient patients.
+
+This project is an interactive dark-mode genome browser for the *Pseudomonas aeruginosa* **PA14** transcriptome, comparing
 growth at **28 °C** and **37 °C** (LB, OD<sub>600</sub> 1.8, 2 biological replicates). All data come from the
 supplementary tables of Wurtzel *et al.* 2012. Gene coordinates and short gene names come from the
 PA14 GenBank annotation (CP000438.1).
